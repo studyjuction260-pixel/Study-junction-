@@ -9,74 +9,71 @@
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#071a30;
+ background:#101c2c;
  color:white;
- font-family:Arial,sans-serif;
+ font-family:Arial;
 }
 header{
- text-align:center;
+ background:#102e4c;
  padding:12px;
- background:#102b48;
- border-bottom:3px solid #ffc64b;
+ text-align:center;
 }
-header h1{color:#ffc64b;margin:5px}
+header h1{color:#ffcf55;margin:5px}
 #game{
- width:100%;
- height:65vh;
- min-height:430px;
+ height:75vh;
+ min-height:450px;
  position:relative;
  overflow:hidden;
 }
-canvas{display:block;width:100%;height:100%}
-#info{
+canvas{display:block}
+#announcement{
  position:absolute;
  top:10px;
  left:10px;
- padding:10px;
- background:#071a30dd;
+ right:10px;
+ background:#06172be8;
+ padding:12px;
  border-radius:10px;
+ text-align:center;
+ color:#ffdf72;
  z-index:2;
 }
-#controls{
+#joystick{
  position:absolute;
- bottom:15px;
- left:50%;
- transform:translateX(-50%);
- display:grid;
- grid-template-columns:60px 60px 60px;
- gap:5px;
+ bottom:25px;
+ left:25px;
+ width:125px;
+ height:125px;
+ border-radius:50%;
+ background:#ffffff55;
+ border:3px solid white;
  z-index:3;
-}
-#controls button{
- height:55px;
- background:#174c79;
- color:white;
- border:2px solid white;
- border-radius:12px;
- font-size:23px;
  touch-action:none;
 }
-#up{grid-column:2}
-#left{grid-column:1}
-#down{grid-column:2}
-#right{grid-column:3}
-.content{padding:18px}
-.cards{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
+#stick{
+ position:absolute;
+ width:48px;
+ height:48px;
+ background:#ffca45;
+ border-radius:50%;
+ left:35px;
+ top:35px;
 }
-.card{
- background:#173b5a;
- padding:15px;
+#action{
+ position:absolute;
+ right:20px;
+ bottom:40px;
+ padding:16px;
+ background:#1265a0;
+ border:2px solid white;
+ color:white;
  border-radius:12px;
- text-align:center;
+ z-index:3;
 }
-.card button{
- background:#ffc64b;
- padding:10px 20px;
- border:0;
- border-radius:8px;
+#status{
+ padding:15px;
+ text-align:center;
+ background:#102e4c;
 }
 </style>
 </head>
@@ -90,42 +87,304 @@ canvas{display:block;width:100%;height:100%}
 
 <div id="game">
 
-<div id="info">
-🚆 MPPSC EXPRESS<br>
-🎓 Journey to Success
+<div id="announcement">
+📢 यात्रीगण कृपया ध्यान दें! Study Junction में आपका स्वागत है।
 </div>
 
-<div id="controls">
-<button id="up">⬆</button>
-<button id="left">⬅</button>
-<button id="down">⬇</button>
-<button id="right">➡</button>
+<div id="joystick">
+<div id="stick"></div>
 </div>
 
+<button id="action">🎫 टिकट काउंटर</button>
+
 </div>
 
-<div class="content">
-<h2>अपनी परीक्षा की ट्रेन चुनें</h2>
-
-<div class="cards">
-
-<div class="card">
-<h3>🏛️ MPPSC EXPRESS</h3>
-<p>मध्य प्रदेश लोक सेवा आयोग</p>
-<button onclick="choose('MPPSC')">Enter</button>
+<div id="status">
+🎓 Student Avatar को Joystick से चलाएँ।
 </div>
 
-<div class="card">
-<h3>🌍 UPSC EXPRESS</h3>
-<p>संघ लोक सेवा आयोग</p>
-<button onclick="choose('UPSC')">Enter</button>
-</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-<div class="card">
-<h3>👨‍🏫 TEACHER EXPRESS</h3>
-<p>शिक्षक भर्ती परीक्षा</p>
-<button onclick="choose('TEACHER')">Enter</button>
-</div>
+<script>
 
-<div class="card">
-<h3>🔧 IT
+const game=document.getElementById("game");
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8bd3f5);
+scene.fog=new THREE.Fog(0x8bd3f5,35,100);
+
+const camera=new THREE.PerspectiveCamera(
+60,game.clientWidth/game.clientHeight,0.1,500
+);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(game.clientWidth,game.clientHeight);
+game.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x666666,2));
+
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(10,20,10);
+scene.add(sun);
+
+function mat(c){
+ return new THREE.MeshStandardMaterial({color:c});
+}
+
+function box(parent,x,y,z,w,h,d,c){
+
+ const m=new THREE.Mesh(
+ new THREE.BoxGeometry(w,h,d),mat(c)
+ );
+
+ m.position.set(x,y,z);
+ parent.add(m);
+ return m;
+}
+
+// GROUND
+
+box(scene,0,-0.3,0,100,0.5,100,0x548c48);
+
+// PLATFORM
+
+box(scene,0,0,5,65,0.5,9,0x999999);
+box(scene,0,0.3,0.6,65,0.12,0.3,0xffcc00);
+
+// TRACKS
+
+for(let z of [-5,-3]){
+ box(scene,0,-0.02,z,100,0.15,0.15,0x333333);
+}
+
+for(let x=-48;x<50;x+=2){
+ box(scene,x,-0.08,-4,0.4,0.12,3,0x553322);
+}
+
+// STATION BUILDING
+
+box(scene,0,4,-12,35,8,4,0xe8d4ae);
+box(scene,0,8,-12,37,0.5,5,0x9b3333);
+
+// SIGN BOARD
+
+box(scene,0,7,-9.8,16,1.5,0.2,0x123c72);
+
+// TICKET COUNTER
+
+box(scene,-12,2,4,5,4,2,0x8b552e);
+box(scene,-12,3,2.9,3,1,0.15,0x1555aa);
+
+// TREES
+
+for(let x=-25;x<=25;x+=8){
+
+ const trunk=new THREE.Mesh(
+ new THREE.CylinderGeometry(0.3,0.4,3),
+ mat(0x704020)
+ );
+
+ trunk.position.set(x,1,-18);
+ scene.add(trunk);
+
+ const leaves=new THREE.Mesh(
+ new THREE.SphereGeometry(2,16,16),
+ mat(0x167b38)
+ );
+
+ leaves.position.set(x,3,-18);
+ scene.add(leaves);
+
+}
+
+// TRAIN
+
+const train=new THREE.Group();
+scene.add(train);
+
+box(train,0,1.5,0,4,2,3,0x1555aa);
+box(train,0,2.8,0,2,0.7,2.8,0xffcc00);
+
+// COACH
+
+const coach=new THREE.Group();
+coach.position.x=5;
+train.add(coach);
+
+box(coach,0,1.4,0,7,2.8,3,0x1555aa);
+
+box(coach,0,2.9,0,7,0.25,3,0xffcc00);
+
+// AVATAR
+
+const avatar=new THREE.Group();
+scene.add(avatar);
+
+// BODY
+
+box(avatar,0,1.5,0,0.8,1,0.5,0x22aa55);
+
+// HEAD
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(0.45,24,24),
+ mat(0xffcc99)
+);
+
+head.position.y=2.3;
+avatar.add(head);
+
+// HAIR
+
+const hair=new THREE.Mesh(
+ new THREE.SphereGeometry(0.46,20,12,0,Math.PI*2,0,Math.PI/2),
+ mat(0x222222)
+);
+
+hair.position.y=2.45;
+avatar.add(hair);
+
+// LEGS
+
+for(let x of [-0.23,0.23]){
+ box(avatar,x,0.7,0,0.25,0.8,0.3,0x222222);
+}
+
+// ARMS
+
+for(let x of [-0.55,0.55]){
+ box(avatar,x,1.6,0,0.25,0.8,0.3,0xffcc99);
+}
+
+avatar.position.set(-5,0,5);
+
+// MOVEMENT
+
+let moveX=0;
+let moveZ=0;
+
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+
+let active=false;
+
+joystick.addEventListener("pointerdown",e=>{
+ active=true;
+ joystick.setPointerCapture(e.pointerId);
+});
+
+joystick.addEventListener("pointermove",e=>{
+
+ if(!active)return;
+
+ const r=joystick.getBoundingClientRect();
+
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+
+ const distance=Math.sqrt(x*x+y*y);
+
+ if(distance>38){
+ x=x*38/distance;
+ y=y*38/distance;
+ }
+
+ stick.style.left=(35+x)+"px";
+ stick.style.top=(35+y)+"px";
+
+ moveX=x/38;
+ moveZ=y/38;
+
+});
+
+function stop(){
+ active=false;
+ moveX=0;
+ moveZ=0;
+ stick.style.left="35px";
+ stick.style.top="35px";
+}
+
+joystick.addEventListener("pointerup",stop);
+joystick.addEventListener("pointercancel",stop);
+
+// ANNOUNCEMENT
+
+const messages=[
+"यात्रीगण कृपया ध्यान दें! MPPSC Express प्लेटफॉर्म नंबर 1 पर आ रही है।",
+"Study Junction में आपका स्वागत है। अपनी परीक्षा चुनें और टिकट प्राप्त करें।",
+"UPSC Express के यात्रियों से अनुरोध है कि अपना टिकट तैयार रखें।"
+];
+
+let messageIndex=0;
+
+function announce(){
+ document.getElementById("announcement").innerText=
+"📢 "+messages[messageIndex];
+
+messageIndex=(messageIndex+1)%messages.length;
+}
+
+setInterval(announce,7000);
+
+// CAMERA AND GAME LOOP
+
+function animate(){
+
+ requestAnimationFrame(animate);
+
+ avatar.position.x+=moveX*0.12;
+ avatar.position.z+=moveZ*0.12;
+
+ avatar.position.x=Math.max(-30,Math.min(30,avatar.position.x));
+ avatar.position.z=Math.max(-20,Math.min(15,avatar.position.z));
+
+ camera.position.x=avatar.position.x;
+ camera.position.z=avatar.position.z+12;
+ camera.position.y=avatar.position.y+7;
+
+ camera.lookAt(
+ avatar.position.x,
+ avatar.position.y+1,
+ avatar.position.z
+ );
+
+ renderer.render(scene,camera);
+
+}
+
+animate();
+
+// TICKET COUNTER
+
+document.getElementById("action").onclick=()=>{
+
+ const distance=Math.sqrt(
+ Math.pow(avatar.position.x+12,2)+
+ Math.pow(avatar.position.z-4,2)
+ );
+
+ if(distance<7){
+ alert("🎫 टिकट काउंटर पर आपका स्वागत है! अगला चरण: परीक्षा चुनें।");
+ }else{
+ alert("पहले Joystick से टिकट काउंटर तक पहुँचें।");
+ }
+
+};
+
+// RESIZE
+
+window.addEventListener("resize",()=>{
+
+ camera.aspect=game.clientWidth/game.clientHeight;
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(game.clientWidth,game.clientHeight);
+
+});
+
+</script>
+
+</body>
+</html>
