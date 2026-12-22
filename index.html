@@ -333,6 +333,72 @@ function createTrain(z,color,name){
 
 const train=new THREE.Group();
 
+// ENGINE
+const engine=new THREE.Group();
+
+box(engine,0,1.8,0,5,3,3,color);
+box(engine,0,3.4,0,4,0.3,3,0xffcc00);
+
+// FRONT CABIN
+box(engine,0,3.5,1.3,2.5,1.5,0.3,0x9ddcf5);
+
+// FRONT LIGHTS
+for(let x of [-1.5,1.5]){
+const light=new THREE.Mesh(
+new THREE.SphereGeometry(0.25,12,12),
+material(0xffff55)
+);
+light.position.set(x,1.8,1.6);
+engine.add(light);
+}
+
+train.add(engine);
+
+// THREE COACHES
+for(let i=1;i<=3;i++){
+
+const coach=new THREE.Group();
+
+box(coach,0,1.8,0,7,2.8,3,color);
+box(coach,0,3.25,0,7,0.25,3,0xffcc00);
+
+// WINDOWS
+for(let x=-2.5;x<=2.5;x+=1.7){
+box(coach,x,2.1,1.55,1,0.9,0.1,0x9ddcf5);
+}
+
+// WHEELS
+for(let x of [-2.5,2.5]){
+for(let side of [-1,1]){
+const wheel=new THREE.Mesh(
+new THREE.CylinderGeometry(0.5,0.5,0.25,16),
+material(0x222222)
+);
+wheel.rotation.x=Math.PI/2;
+wheel.position.set(x,0.7,side*1.5);
+coach.add(wheel);
+}
+}
+
+coach.position.x=-6-(i-1)*7;
+train.add(coach);
+
+}
+
+// TRAIN NAME BOARD
+box(train,-10,4,0,5,1,0x123c72);
+
+scene.add(train);
+
+trains.push({
+group:train,
+speed:0.07
+});
+
+}{
+
+const train=new THREE.Group();
+
 box(train,0,1.8,z,9,3,3,color);
 box(train,0,3.4,z,8,0.3,3,0xffcc00);
 
