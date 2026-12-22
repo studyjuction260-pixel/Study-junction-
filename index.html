@@ -138,8 +138,6 @@ footer{
  color:#ffca45;
 }
 
-/* TICKET WINDOW */
-
 #ticketPanel{
  display:none;
  position:fixed;
@@ -150,7 +148,7 @@ footer{
  max-width:480px;
  max-height:85vh;
  overflow-y:auto;
- background:#fff;
+ background:white;
  color:#222;
  padding:18px;
  border:4px solid #e6a700;
@@ -183,11 +181,6 @@ footer{
  border:1px solid #9bb8d0;
  margin:8px 0;
  padding:12px;
-}
-
-#ticketPanel .choice:has(input:checked){
- background:#cce5ff;
- border:2px solid #1265a0;
 }
 
 .question{
@@ -258,10 +251,7 @@ footer{
 🎓 STUDY JUNCTION | Learn • Travel • Succeed
 </footer>
 
-<!-- TICKET WINDOW -->
-
 <div id="ticketPanel">
-
 <h2>🎫 STUDY JUNCTION</h2>
 
 <div id="ticketContent">
@@ -277,9 +267,7 @@ footer{
 <button onclick="startQuiz('UPSC')">🚆 UPSC Express</button>
 <button onclick="startQuiz('ITI')">🚆 ITI Express</button>
 <button onclick="startQuiz('TEACHER')">🚆 Teacher Express</button>
-</div>
-
-<div style="text-align:center">
+<br>
 <button class="closeButton" onclick="closeTicket()">❌ बंद करें</button>
 </div>
 
@@ -290,11 +278,13 @@ footer{
 
 <script>
 
+// SCENE
+
 const game=document.getElementById("game");
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,70,150);
+scene.fog=new THREE.Fog(0x87ceeb,80,160);
 
 const camera=new THREE.PerspectiveCamera(
 55,
@@ -303,8 +293,8 @@ game.clientWidth/game.clientHeight,
 300
 );
 
-camera.position.set(0,32,48);
-camera.lookAt(0,0,-5);
+camera.position.set(0,26,48);
+camera.lookAt(0,1,0);
 
 const renderer=new THREE.WebGLRenderer({
 antialias:true
@@ -334,7 +324,6 @@ material(color)
 
 obj.position.set(x,y,z);
 parent.add(obj);
-
 return obj;
 }
 
@@ -347,13 +336,9 @@ box(scene,0,-0.5,0,100,1,100,0x488747);
 box(scene,0,4,-28,55,8,6,0xe5d0a8);
 box(scene,0,8.2,-28,58,0.5,7,0x9b3333);
 
-// BUILDING WINDOWS
-
 for(let x=-22;x<=22;x+=8){
 box(scene,x,4,-24.8,3,3,0.2,0x164e79);
 }
-
-// MAIN SIGN
 
 box(scene,0,10,-25,22,2,0x123c72);
 
@@ -361,10 +346,9 @@ box(scene,0,10,-25,22,2,0x123c72);
 
 const trackPositions=[-17,-7,3,13];
 
-trackPositions.forEach((z)=>{
+trackPositions.forEach(z=>{
 
 box(scene,0,0.2,z+3,85,0.5,5,0x999999);
-
 box(scene,0,0.48,z+1,85,0.1,0.25,0xffcc00);
 
 for(let rz of [z-1,z+1]){
@@ -499,33 +483,51 @@ createTrain(13,0x7045aa,"TEACHER");
 
 const avatar=new THREE.Group();
 
-box(avatar,0,1.5,0,0.8,1,0.5,0x22aa55);
+// BODY
+box(avatar,0,1.8,0,1.1,1.5,0.7,0x00cc55);
 
+// HEAD
 const head=new THREE.Mesh(
-new THREE.SphereGeometry(0.45,20,20),
+new THREE.SphereGeometry(0.58,24,24),
 material(0xffcc99)
 );
 
-head.position.y=2.3;
+head.position.y=3;
 avatar.add(head);
 
+// HAIR
 const hair=new THREE.Mesh(
-new THREE.SphereGeometry(0.46,16,12,0,Math.PI*2,0,Math.PI/2),
+new THREE.SphereGeometry(0.59,20,16,0,Math.PI*2,0,Math.PI/2),
 material(0x222222)
 );
 
-hair.position.y=2.45;
+hair.position.y=3.15;
 avatar.add(hair);
 
-for(let x of [-0.23,0.23]){
-box(avatar,x,0.7,0,0.25,0.8,0.3,0x222222);
+// EYES
+for(let x of [-0.2,0.2]){
+const eye=new THREE.Mesh(
+new THREE.SphereGeometry(0.07,12,12),
+material(0x111111)
+);
+eye.position.set(x,3.05,0.52);
+avatar.add(eye);
 }
 
-for(let x of [-0.55,0.55]){
-box(avatar,x,1.6,0,0.25,0.8,0.3,0xffcc99);
+// LEGS
+for(let x of [-0.32,0.32]){
+box(avatar,x,0.65,0,0.32,1.1,0.4,0x222222);
 }
 
-avatar.position.set(0,0,12);
+// ARMS
+for(let x of [-0.72,0.72]){
+box(avatar,x,1.85,0,0.28,1,0.35,0xffcc99);
+}
+
+// AVATAR STARTING POSITION
+// Roof से बाहर, स्टेशन के सामने
+
+avatar.position.set(0,0,28);
 scene.add(avatar);
 
 // MOVEMENT
@@ -586,272 +588,4 @@ document.addEventListener("keydown",e=>{
 if(e.key==="ArrowLeft")moveX=-1;
 if(e.key==="ArrowRight")moveX=1;
 if(e.key==="ArrowUp")moveZ=-1;
-if(e.key==="ArrowDown")moveZ=1;
-
-});
-
-document.addEventListener("keyup",()=>{
-moveX=0;
-moveZ=0;
-});
-
-// TICKET COUNTER
-
-document.getElementById("action").onclick=()=>{
-
-const distance=Math.sqrt(
-Math.pow(avatar.position.x+32,2)+
-Math.pow(avatar.position.z-22,2)
-);
-
-if(distance<9){
-
-document.getElementById("ticketPanel").style.display="block";
-
-}else{
-
-alert("पहले Avatar को टिकट काउंटर तक लेकर जाएँ।");
-
-}
-
-};
-
-function closeTicket(){
-
-document.getElementById("ticketPanel").style.display="none";
-
-}
-
-// EXAM SELECTION
-
-function selectExam(name){
-
-document.getElementById("status").innerText=
-"🎓 आपने "+name+" EXPRESS चुनी है। टिकट काउंटर पर जाएँ।";
-
-}
-
-// QUIZ QUESTIONS
-
-const quizData={
-
-MPPSC:[
-["मध्य प्रदेश की राजधानी कौन-सी है?",["भोपाल","इंदौर","जबलपुर","ग्वालियर"],0],
-["भीमबेटका किसके लिए प्रसिद्ध है?",["मंदिर","शैलचित्र","किला","झील"],1],
-["मध्य प्रदेश का गठन कब हुआ?",["1947","1950","1956","1960"],2],
-["सांची स्तूप किस जिले में है?",["रायसेन","धार","उज्जैन","सागर"],0],
-["नर्मदा नदी का उद्गम कहाँ है?",["अमरकंटक","पचमढ़ी","महू","मांडू"],0],
-["मध्य प्रदेश का राजकीय पशु कौन है?",["बाघ","बारहसिंगा","हाथी","हिरण"],1],
-["खजुराहो के मंदिर किस जिले में हैं?",["छतरपुर","सागर","रीवा","सीधी"],0],
-["मध्य प्रदेश का सबसे बड़ा शहर कौन-सा है?",["भोपाल","इंदौर","सागर","रीवा"],1],
-["उज्जैन किस नदी के किनारे स्थित है?",["नर्मदा","क्षिप्रा","बेतवा","ताप्ती"],1],
-["कान्हा राष्ट्रीय उद्यान किस राज्य में है?",["राजस्थान","मध्य प्रदेश","गुजरात","महाराष्ट्र"],1]
-],
-
-UPSC:[
-["भारतीय संविधान कब लागू हुआ?",["1947","1950","1949","1952"],1],
-["संविधान सभा के अध्यक्ष कौन थे?",["डॉ. राजेंद्र प्रसाद","नेहरू","पटेल","अंबेडकर"],0],
-["भारत का सर्वोच्च न्यायालय कहाँ है?",["मुंबई","दिल्ली","चेन्नई","कोलकाता"],1],
-["मौलिक अधिकार किस भाग में हैं?",["भाग I","भाग II","भाग III","भाग IV"],2],
-["राज्यसभा का सभापति कौन होता है?",["राष्ट्रपति","उपराष्ट्रपति","प्रधानमंत्री","लोकसभा अध्यक्ष"],1],
-["भारत में योजना आयोग की स्थापना कब हुई?",["1947","1950","1952","1955"],1],
-["लोकसभा का सामान्य कार्यकाल कितना है?",["4 वर्ष","5 वर्ष","6 वर्ष","7 वर्ष"],1],
-["भारत का राष्ट्रीय प्रतीक कहाँ से लिया गया?",["सांची","सारनाथ","नालंदा","अमरावती"],1],
-["पंचायती राज किस संशोधन से जुड़ा है?",["42वाँ","44वाँ","73वाँ","86वाँ"],2],
-["भारत के प्रथम राष्ट्रपति कौन थे?",["डॉ. राजेंद्र प्रसाद","नेहरू","राधाकृष्णन","पटेल"],0]
-],
-
-ITI:[
-["विद्युत धारा की SI इकाई क्या है?",["वोल्ट","एम्पियर","ओम","वाट"],1],
-["प्रतिरोध की इकाई क्या है?",["ओम","वोल्ट","एम्पियर","जूल"],0],
-["शक्ति की SI इकाई क्या है?",["न्यूटन","वाट","पास्कल","कूलॉम"],1],
-["ओम का नियम किससे संबंधित है?",["V=IR","P=VI","F=ma","E=mc²"],0],
-["लेथ मशीन का मुख्य कार्य क्या है?",["कटिंग","वेल्डिंग","पेंटिंग","ढलाई"],0],
-["वेल्डिंग में दो धातुओं को क्या किया जाता है?",["जोड़ा जाता है","तौला जाता है","रंगते हैं","पीसा जाता है"],0],
-["मापन की SI इकाई मीटर किसकी है?",["द्रव्यमान","लंबाई","समय","ताप"],1],
-["ट्रांसफॉर्मर किस सिद्धांत पर कार्य करता है?",["प्रेरण","घर्षण","दहन","प्रकाश"],0],
-["ड्रिल मशीन का उपयोग किसलिए होता है?",["छेद करने","काटने","रंगने","जोड़ने"],0],
-["सुरक्षा हेलमेट किसकी रक्षा करता है?",["सिर","हाथ","पैर","आँख"],0]
-],
-
-TEACHER:[
-["शिक्षण का मुख्य उद्देश्य क्या है?",["सीखने में सहायता","केवल परीक्षा","दंड देना","केवल गृहकार्य"],0],
-["बाल-केंद्रित शिक्षा में केंद्र कौन होता है?",["शिक्षक","विद्यार्थी","पुस्तक","विद्यालय"],1],
-["मूल्यांकन का मुख्य उद्देश्य क्या है?",["सीखने की जाँच","दंड","छुट्टी","केवल अंक"],0],
-["RTE अधिनियम किस वर्ष लागू हुआ?",["2005","2009","2012","2015"],1],
-["NEP 2020 में स्कूली संरचना क्या है?",["5+3+3+4","10+2","8+4","6+6"],0],
-["समावेशी शिक्षा का अर्थ क्या है?",["सभी के लिए शिक्षा","केवल मेधावी","केवल ऑनलाइन","केवल खेल"],0],
-["शिक्षण सहायक सामग्री का उद्देश्य क्या है?",["सीखना सरल बनाना","समय बढ़ाना","अनुशासन हटाना","परीक्षा रोकना"],0],
-["प्रेरणा का सीखने पर क्या प्रभाव पड़ता है?",["सीखने में सहायता","सीखना रोकती है","कोई प्रभाव नहीं","भूलना बढ़ाती है"],0],
-["प्राथमिक शिक्षा में खेल विधि किसे बढ़ावा देती है?",["सक्रिय सीखना","रटने को","दंड को","निष्क्रियता को"],0],
-["कक्षा में प्रश्न पूछने से क्या बढ़ता है?",["जिज्ञासा","डर","अनुशासनहीनता","उदासीनता"],0]
-]
-
-};
-
-// START QUIZ
-
-function startQuiz(exam){
-
-const questions=quizData[exam];
-
-let html=`
-<h3 style="text-align:center">${exam} EXPRESS – टिकट परीक्षा</h3>
-<p style="text-align:center">कुल 10 प्रश्न | प्रत्येक प्रश्न 1 अंक | पासिंग अंक 5</p>
-<form id="quizForm">
-`;
-
-questions.forEach((q,i)=>{
-
-html+=`
-<div class="question">
-<strong>${i+1}. ${q[0]}</strong>
-`;
-
-q[1].forEach((option,j)=>{
-
-html+=`
-<label class="choice">
-<input type="radio" name="q${i}" value="${j}">
-${option}
-</label>
-`;
-
-});
-
-html+=`</div>`;
-
-});
-
-html+=`
-<button type="submit">जवाब जमा करें</button>
-</form>
-<div id="quizResult"></div>
-<button class="closeButton" onclick="showExamMenu()">⬅ वापस</button>
-`;
-
-document.getElementById("ticketContent").innerHTML=html;
-
-document.getElementById("quizForm").onsubmit=function(e){
-
-e.preventDefault();
-
-let score=0;
-
-questions.forEach((q,i)=>{
-
-const answer=document.querySelector('input[name="q'+i+'"]:checked');
-
-if(answer && Number(answer.value)===q[2]){
-score++;
-}
-
-});
-
-let result=document.getElementById("quizResult");
-
-if(score>=5){
-
-result.innerHTML=
-"🎉 बधाई हो! आपके "+score+"/10 अंक आए।<br>🎫 आपका "+exam+" EXPRESS टिकट मिल गया!";
-
-result.style.color="green";
-
-document.getElementById("status").innerText=
-"🎫 बधाई! "+exam+" EXPRESS का टिकट प्राप्त हुआ।";
-
-}else{
-
-result.innerHTML=
-"आपके "+score+"/10 अंक आए।<br>अभी 5 अंक जरूरी हैं। दोबारा प्रयास करें।";
-
-result.style.color="red";
-
-}
-
-};
-
-}
-
-function showExamMenu(){
-
-document.getElementById("ticketContent").innerHTML=`
-
-<h3 style="text-align:center">टिकट काउंटर</h3>
-<p style="text-align:center">अपनी परीक्षा चुनें</p>
-
-<div style="text-align:center">
-<button onclick="startQuiz('MPPSC')">🚆 MPPSC Express</button>
-<button onclick="startQuiz('UPSC')">🚆 UPSC Express</button>
-<button onclick="startQuiz('ITI')">🚆 ITI Express</button>
-<button onclick="startQuiz('TEACHER')">🚆 Teacher Express</button>
-<br>
-<button class="closeButton" onclick="closeTicket()">❌ बंद करें</button>
-</div>
-
-`;
-
-}
-
-// ANNOUNCEMENT
-
-const messages=[
-"यात्रीगण कृपया ध्यान दें! MPPSC Express प्लेटफॉर्म 1 पर है।",
-"UPSC Express के यात्रियों से अनुरोध है कि अपना टिकट तैयार रखें।",
-"ITI Express प्लेटफॉर्म 3 पर उपलब्ध है।",
-"Study Junction में आपका स्वागत है।"
-];
-
-let msg=0;
-
-setInterval(()=>{
-
-document.getElementById("announcement").innerText=
-"📢 "+messages[msg];
-
-msg=(msg+1)%messages.length;
-
-},5000);
-
-// ANIMATION
-
-function animate(){
-
-requestAnimationFrame(animate);
-
-avatar.position.x+=moveX*0.15;
-avatar.position.z+=moveZ*0.15;
-
-avatar.position.x=Math.max(-40,Math.min(40,avatar.position.x));
-avatar.position.z=Math.max(-30,Math.min(35,avatar.position.z));
-
-trains.forEach(t=>{
-
-t.group.position.x+=t.speed;
-
-if(t.group.position.x>55){
-t.group.position.x=-55;
-}
-
-});
-
-renderer.render(scene,camera);
-
-}
-
-animate();
-
-// RESIZE
-
-window.addEventListener("resize",()=>{
-
-camera.aspect=game.clientWidth/game.clientHeight;
-camera.updateProjectionMatrix();
-
-renderer.setSize(game.clientWidth,game.clientHeight);
-
-});
-
-</script>
-</body>
-</html>
+if
