@@ -37,9 +37,7 @@ header p{margin:5px}
  overflow:hidden;
 }
 
-canvas{
- display:block;
-}
+canvas{display:block}
 
 #announcement{
  position:absolute;
@@ -139,6 +137,81 @@ footer{
  padding:15px;
  color:#ffca45;
 }
+
+/* TICKET WINDOW */
+
+#ticketPanel{
+ display:none;
+ position:fixed;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ width:92%;
+ max-width:480px;
+ max-height:85vh;
+ overflow-y:auto;
+ background:#fff;
+ color:#222;
+ padding:18px;
+ border:4px solid #e6a700;
+ border-radius:15px;
+ z-index:9999;
+ box-shadow:0 0 30px #000;
+}
+
+#ticketPanel h2{
+ text-align:center;
+ color:#123c72;
+}
+
+#ticketPanel button{
+ padding:10px;
+ margin:5px;
+ border:0;
+ border-radius:7px;
+ background:#164b75;
+ color:white;
+ font-size:14px;
+}
+
+#ticketPanel .choice{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:#eaf2fa;
+ color:#172b40;
+ border:1px solid #9bb8d0;
+ margin:8px 0;
+ padding:12px;
+}
+
+#ticketPanel .choice:has(input:checked){
+ background:#cce5ff;
+ border:2px solid #1265a0;
+}
+
+.question{
+ background:#f0f5fa;
+ padding:12px;
+ margin:12px 0;
+ border-radius:9px;
+}
+
+#quizResult{
+ text-align:center;
+ font-weight:bold;
+ font-size:18px;
+ margin:15px 0;
+}
+
+.closeButton{
+ background:#a52b2b!important;
+}
+
+@media(max-width:500px){
+ .platform{font-size:9px}
+ #ticketPanel{padding:12px}
+}
 </style>
 </head>
 
@@ -184,6 +257,34 @@ footer{
 <footer>
 🎓 STUDY JUNCTION | Learn • Travel • Succeed
 </footer>
+
+<!-- TICKET WINDOW -->
+
+<div id="ticketPanel">
+
+<h2>🎫 STUDY JUNCTION</h2>
+
+<div id="ticketContent">
+
+<h3 style="text-align:center">टिकट काउंटर</h3>
+
+<p style="text-align:center">
+अपनी परीक्षा चुनें और टिकट पाने के लिए 10 प्रश्न हल करें।
+</p>
+
+<div style="text-align:center">
+<button onclick="startQuiz('MPPSC')">🚆 MPPSC Express</button>
+<button onclick="startQuiz('UPSC')">🚆 UPSC Express</button>
+<button onclick="startQuiz('ITI')">🚆 ITI Express</button>
+<button onclick="startQuiz('TEACHER')">🚆 Teacher Express</button>
+</div>
+
+<div style="text-align:center">
+<button class="closeButton" onclick="closeTicket()">❌ बंद करें</button>
+</div>
+
+</div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
@@ -260,29 +361,19 @@ box(scene,0,10,-25,22,2,0x123c72);
 
 const trackPositions=[-17,-7,3,13];
 
-trackPositions.forEach((z,i)=>{
-
-// Platform
+trackPositions.forEach((z)=>{
 
 box(scene,0,0.2,z+3,85,0.5,5,0x999999);
 
-// Yellow safety line
-
 box(scene,0,0.48,z+1,85,0.1,0.25,0xffcc00);
-
-// Rails
 
 for(let rz of [z-1,z+1]){
 box(scene,0,0.1,rz,100,0.2,0.18,0x333333);
 }
 
-// Sleepers
-
 for(let x=-48;x<=48;x+=3){
 box(scene,x,-0.1,z,0.6,0.2,3,0x583b28);
 }
-
-// Platform pillars
 
 for(let x=-35;x<=35;x+=10){
 box(scene,x,3,z+3,0.25,5,0.25,0xdddddd);
@@ -333,28 +424,26 @@ function createTrain(z,color,name){
 
 const train=new THREE.Group();
 
-// ENGINE
 const engine=new THREE.Group();
 
 box(engine,0,1.8,0,5,3,3,color);
 box(engine,0,3.4,0,4,0.3,3,0xffcc00);
-
-// FRONT CABIN
 box(engine,0,3.5,1.3,2.5,1.5,0.3,0x9ddcf5);
 
-// FRONT LIGHTS
 for(let x of [-1.5,1.5]){
+
 const light=new THREE.Mesh(
 new THREE.SphereGeometry(0.25,12,12),
 material(0xffff55)
 );
+
 light.position.set(x,1.8,1.6);
 engine.add(light);
+
 }
 
 train.add(engine);
 
-// THREE COACHES
 for(let i=1;i<=3;i++){
 
 const coach=new THREE.Group();
@@ -362,21 +451,22 @@ const coach=new THREE.Group();
 box(coach,0,1.8,0,7,2.8,3,color);
 box(coach,0,3.25,0,7,0.25,3,0xffcc00);
 
-// WINDOWS
 for(let x=-2.5;x<=2.5;x+=1.7){
 box(coach,x,2.1,1.55,1,0.9,0.1,0x9ddcf5);
 }
 
-// WHEELS
 for(let x of [-2.5,2.5]){
 for(let side of [-1,1]){
+
 const wheel=new THREE.Mesh(
 new THREE.CylinderGeometry(0.5,0.5,0.25,16),
 material(0x222222)
 );
+
 wheel.rotation.x=Math.PI/2;
 wheel.position.set(x,0.7,side*1.5);
 coach.add(wheel);
+
 }
 }
 
@@ -385,49 +475,17 @@ train.add(coach);
 
 }
 
-// TRAIN NAME BOARD
 box(train,-10,4,0,5,1,0x123c72);
 
-scene.add(train);
-
-trains.push({
-group:train,
-speed:0.07
-});
-
-}{
-
-const train=new THREE.Group();
-
-box(train,0,1.8,z,9,3,3,color);
-box(train,0,3.4,z,8,0.3,3,0xffcc00);
-
-// Windows
-
-for(let x=-3;x<=3;x+=2){
-box(train,x,2.2,z+1.55,1,1,0.1,0x9ddcf5);
-}
-
-// Wheels
-
-for(let x of [-3,3]){
-for(let side of [-1,1]){
-const wheel=new THREE.Mesh(
-new THREE.CylinderGeometry(0.55,0.55,0.25,16),
-material(0x222222)
-);
-
-wheel.rotation.x=Math.PI/2;
-wheel.position.set(x,0.7,z+side*1.5);
-train.add(wheel);
-}
-}
+train.position.z=z;
+train.position.x=-55;
 
 scene.add(train);
 
 trains.push({
 group:train,
-speed:0.07+Math.random()*0.03
+speed:0.07,
+name:name
 });
 
 }
@@ -523,8 +581,6 @@ stick.style.top="32px";
 joystick.addEventListener("pointerup",stop);
 joystick.addEventListener("pointercancel",stop);
 
-// KEYBOARD
-
 document.addEventListener("keydown",e=>{
 
 if(e.key==="ArrowLeft")moveX=-1;
@@ -549,12 +605,22 @@ Math.pow(avatar.position.z-22,2)
 );
 
 if(distance<9){
-alert("🎫 Study Junction Ticket Counter में आपका स्वागत है!");
+
+document.getElementById("ticketPanel").style.display="block";
+
 }else{
+
 alert("पहले Avatar को टिकट काउंटर तक लेकर जाएँ।");
+
 }
 
 };
+
+function closeTicket(){
+
+document.getElementById("ticketPanel").style.display="none";
+
+}
 
 // EXAM SELECTION
 
@@ -562,6 +628,168 @@ function selectExam(name){
 
 document.getElementById("status").innerText=
 "🎓 आपने "+name+" EXPRESS चुनी है। टिकट काउंटर पर जाएँ।";
+
+}
+
+// QUIZ QUESTIONS
+
+const quizData={
+
+MPPSC:[
+["मध्य प्रदेश की राजधानी कौन-सी है?",["भोपाल","इंदौर","जबलपुर","ग्वालियर"],0],
+["भीमबेटका किसके लिए प्रसिद्ध है?",["मंदिर","शैलचित्र","किला","झील"],1],
+["मध्य प्रदेश का गठन कब हुआ?",["1947","1950","1956","1960"],2],
+["सांची स्तूप किस जिले में है?",["रायसेन","धार","उज्जैन","सागर"],0],
+["नर्मदा नदी का उद्गम कहाँ है?",["अमरकंटक","पचमढ़ी","महू","मांडू"],0],
+["मध्य प्रदेश का राजकीय पशु कौन है?",["बाघ","बारहसिंगा","हाथी","हिरण"],1],
+["खजुराहो के मंदिर किस जिले में हैं?",["छतरपुर","सागर","रीवा","सीधी"],0],
+["मध्य प्रदेश का सबसे बड़ा शहर कौन-सा है?",["भोपाल","इंदौर","सागर","रीवा"],1],
+["उज्जैन किस नदी के किनारे स्थित है?",["नर्मदा","क्षिप्रा","बेतवा","ताप्ती"],1],
+["कान्हा राष्ट्रीय उद्यान किस राज्य में है?",["राजस्थान","मध्य प्रदेश","गुजरात","महाराष्ट्र"],1]
+],
+
+UPSC:[
+["भारतीय संविधान कब लागू हुआ?",["1947","1950","1949","1952"],1],
+["संविधान सभा के अध्यक्ष कौन थे?",["डॉ. राजेंद्र प्रसाद","नेहरू","पटेल","अंबेडकर"],0],
+["भारत का सर्वोच्च न्यायालय कहाँ है?",["मुंबई","दिल्ली","चेन्नई","कोलकाता"],1],
+["मौलिक अधिकार किस भाग में हैं?",["भाग I","भाग II","भाग III","भाग IV"],2],
+["राज्यसभा का सभापति कौन होता है?",["राष्ट्रपति","उपराष्ट्रपति","प्रधानमंत्री","लोकसभा अध्यक्ष"],1],
+["भारत में योजना आयोग की स्थापना कब हुई?",["1947","1950","1952","1955"],1],
+["लोकसभा का सामान्य कार्यकाल कितना है?",["4 वर्ष","5 वर्ष","6 वर्ष","7 वर्ष"],1],
+["भारत का राष्ट्रीय प्रतीक कहाँ से लिया गया?",["सांची","सारनाथ","नालंदा","अमरावती"],1],
+["पंचायती राज किस संशोधन से जुड़ा है?",["42वाँ","44वाँ","73वाँ","86वाँ"],2],
+["भारत के प्रथम राष्ट्रपति कौन थे?",["डॉ. राजेंद्र प्रसाद","नेहरू","राधाकृष्णन","पटेल"],0]
+],
+
+ITI:[
+["विद्युत धारा की SI इकाई क्या है?",["वोल्ट","एम्पियर","ओम","वाट"],1],
+["प्रतिरोध की इकाई क्या है?",["ओम","वोल्ट","एम्पियर","जूल"],0],
+["शक्ति की SI इकाई क्या है?",["न्यूटन","वाट","पास्कल","कूलॉम"],1],
+["ओम का नियम किससे संबंधित है?",["V=IR","P=VI","F=ma","E=mc²"],0],
+["लेथ मशीन का मुख्य कार्य क्या है?",["कटिंग","वेल्डिंग","पेंटिंग","ढलाई"],0],
+["वेल्डिंग में दो धातुओं को क्या किया जाता है?",["जोड़ा जाता है","तौला जाता है","रंगते हैं","पीसा जाता है"],0],
+["मापन की SI इकाई मीटर किसकी है?",["द्रव्यमान","लंबाई","समय","ताप"],1],
+["ट्रांसफॉर्मर किस सिद्धांत पर कार्य करता है?",["प्रेरण","घर्षण","दहन","प्रकाश"],0],
+["ड्रिल मशीन का उपयोग किसलिए होता है?",["छेद करने","काटने","रंगने","जोड़ने"],0],
+["सुरक्षा हेलमेट किसकी रक्षा करता है?",["सिर","हाथ","पैर","आँख"],0]
+],
+
+TEACHER:[
+["शिक्षण का मुख्य उद्देश्य क्या है?",["सीखने में सहायता","केवल परीक्षा","दंड देना","केवल गृहकार्य"],0],
+["बाल-केंद्रित शिक्षा में केंद्र कौन होता है?",["शिक्षक","विद्यार्थी","पुस्तक","विद्यालय"],1],
+["मूल्यांकन का मुख्य उद्देश्य क्या है?",["सीखने की जाँच","दंड","छुट्टी","केवल अंक"],0],
+["RTE अधिनियम किस वर्ष लागू हुआ?",["2005","2009","2012","2015"],1],
+["NEP 2020 में स्कूली संरचना क्या है?",["5+3+3+4","10+2","8+4","6+6"],0],
+["समावेशी शिक्षा का अर्थ क्या है?",["सभी के लिए शिक्षा","केवल मेधावी","केवल ऑनलाइन","केवल खेल"],0],
+["शिक्षण सहायक सामग्री का उद्देश्य क्या है?",["सीखना सरल बनाना","समय बढ़ाना","अनुशासन हटाना","परीक्षा रोकना"],0],
+["प्रेरणा का सीखने पर क्या प्रभाव पड़ता है?",["सीखने में सहायता","सीखना रोकती है","कोई प्रभाव नहीं","भूलना बढ़ाती है"],0],
+["प्राथमिक शिक्षा में खेल विधि किसे बढ़ावा देती है?",["सक्रिय सीखना","रटने को","दंड को","निष्क्रियता को"],0],
+["कक्षा में प्रश्न पूछने से क्या बढ़ता है?",["जिज्ञासा","डर","अनुशासनहीनता","उदासीनता"],0]
+]
+
+};
+
+// START QUIZ
+
+function startQuiz(exam){
+
+const questions=quizData[exam];
+
+let html=`
+<h3 style="text-align:center">${exam} EXPRESS – टिकट परीक्षा</h3>
+<p style="text-align:center">कुल 10 प्रश्न | प्रत्येक प्रश्न 1 अंक | पासिंग अंक 5</p>
+<form id="quizForm">
+`;
+
+questions.forEach((q,i)=>{
+
+html+=`
+<div class="question">
+<strong>${i+1}. ${q[0]}</strong>
+`;
+
+q[1].forEach((option,j)=>{
+
+html+=`
+<label class="choice">
+<input type="radio" name="q${i}" value="${j}">
+${option}
+</label>
+`;
+
+});
+
+html+=`</div>`;
+
+});
+
+html+=`
+<button type="submit">जवाब जमा करें</button>
+</form>
+<div id="quizResult"></div>
+<button class="closeButton" onclick="showExamMenu()">⬅ वापस</button>
+`;
+
+document.getElementById("ticketContent").innerHTML=html;
+
+document.getElementById("quizForm").onsubmit=function(e){
+
+e.preventDefault();
+
+let score=0;
+
+questions.forEach((q,i)=>{
+
+const answer=document.querySelector('input[name="q'+i+'"]:checked');
+
+if(answer && Number(answer.value)===q[2]){
+score++;
+}
+
+});
+
+let result=document.getElementById("quizResult");
+
+if(score>=5){
+
+result.innerHTML=
+"🎉 बधाई हो! आपके "+score+"/10 अंक आए।<br>🎫 आपका "+exam+" EXPRESS टिकट मिल गया!";
+
+result.style.color="green";
+
+document.getElementById("status").innerText=
+"🎫 बधाई! "+exam+" EXPRESS का टिकट प्राप्त हुआ।";
+
+}else{
+
+result.innerHTML=
+"आपके "+score+"/10 अंक आए।<br>अभी 5 अंक जरूरी हैं। दोबारा प्रयास करें।";
+
+result.style.color="red";
+
+}
+
+};
+
+}
+
+function showExamMenu(){
+
+document.getElementById("ticketContent").innerHTML=`
+
+<h3 style="text-align:center">टिकट काउंटर</h3>
+<p style="text-align:center">अपनी परीक्षा चुनें</p>
+
+<div style="text-align:center">
+<button onclick="startQuiz('MPPSC')">🚆 MPPSC Express</button>
+<button onclick="startQuiz('UPSC')">🚆 UPSC Express</button>
+<button onclick="startQuiz('ITI')">🚆 ITI Express</button>
+<button onclick="startQuiz('TEACHER')">🚆 Teacher Express</button>
+<br>
+<button class="closeButton" onclick="closeTicket()">❌ बंद करें</button>
+</div>
+
+`;
 
 }
 
@@ -591,15 +819,11 @@ function animate(){
 
 requestAnimationFrame(animate);
 
-// Avatar
-
 avatar.position.x+=moveX*0.15;
 avatar.position.z+=moveZ*0.15;
 
 avatar.position.x=Math.max(-40,Math.min(40,avatar.position.x));
 avatar.position.z=Math.max(-30,Math.min(35,avatar.position.z));
-
-// Moving trains
 
 trains.forEach(t=>{
 
@@ -610,8 +834,6 @@ t.group.position.x=-55;
 }
 
 });
-
-// Fixed camera
 
 renderer.render(scene,camera);
 
@@ -631,35 +853,5 @@ renderer.setSize(game.clientWidth,game.clientHeight);
 });
 
 </script>
-<!-- STUDY JUNCTION TICKET WINDOW -->
-<div id="ticketPanel" style="
-display:none;
-position:fixed;
-top:50%;
-left:50%;
-transform:translate(-50%,-50%);
-width:85%;
-max-width:400px;
-background:#ffffff;
-color:#222;
-padding:20px;
-border:4px solid #e6a700;
-border-radius:15px;
-z-index:9999;
-text-align:center;
-box-shadow:0 0 20px #000;
-">
-<h2>🎫 STUDY JUNCTION</h2>
-<h3>टिकट काउंटर</h3>
-<p>अपनी परीक्षा चुनें</p>
-
-<button onclick="startQuiz('MPPSC')">🚆 MPPSC Express</button>
-<button onclick="startQuiz('UPSC')">🚆 UPSC Express</button>
-<button onclick="startQuiz('ITI')">🚆 ITI Express</button>
-<button onclick="startQuiz('TEACHER')">🚆 Teacher Express</button>
-
-<br><br>
-<button onclick="closeTicket()">❌ बंद करें</button>
-</div>
 </body>
 </html>
